@@ -17,6 +17,18 @@ pnpm dlx create-next-app@latest apps/{name} \
   --import-alias "@/*" --use-pnpm --yes --disable-git
 ```
 
+## Clean up create-next-app artifacts
+
+`create-next-app` writes files that conflict with the parent pnpm workspace. Remove them:
+
+```bash
+rm -rf apps/{name}/node_modules apps/{name}/pnpm-lock.yaml apps/{name}/pnpm-workspace.yaml
+```
+
+If `apps/{name}/pnpm-workspace.yaml` had `ignoredBuiltDependencies` (sharp, unrs-resolver, etc.), merge them into the **root** `pnpm-workspace.yaml` instead — pnpm only honors that field at the workspace root.
+
+**Preserve** `apps/{name}/AGENTS.md` and `apps/{name}/CLAUDE.md` if create-next-app generated them — Next.js 16+ ships them with version-specific warnings (e.g. "this is not the Next.js you know"). Append MegaRepo-specific info; do not overwrite.
+
 ## Wire into MegaRepo
 
 1. Set package name in `apps/{name}/package.json`:
@@ -24,9 +36,16 @@ pnpm dlx create-next-app@latest apps/{name} \
    { "name": "@megarepo/{name}", "private": true }
    ```
 
-2. Add workspace dev dependencies to `apps/{name}/package.json`:
+2. Add workspace dev dependencies and scripts to `apps/{name}/package.json`:
    ```json
    {
+     "scripts": {
+       "dev": "next dev --port {port}",
+       "build": "next build",
+       "start": "next start --port {port}",
+       "lint": "eslint",
+       "check-types": "tsc --noEmit"
+     },
      "devDependencies": {
        "@megarepo/eslint-config": "workspace:*",
        "@megarepo/typescript-config": "workspace:*"
@@ -50,28 +69,66 @@ pnpm dlx create-next-app@latest apps/{name} \
        "paths": { "@/*": ["./src/*"] },
        "plugins": [{ "name": "next" }]
      },
-     "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+     "include": [
+       "next-env.d.ts",
+       "**/*.ts",
+       "**/*.tsx",
+       ".next/types/**/*.ts",
+       ".next/dev/types/**/*.ts"
+     ],
      "exclude": ["node_modules"]
    }
    ```
 
-5. Set unique dev port (3000 + N) in `apps/{name}/package.json` scripts:
-   ```json
-   { "scripts": { "dev": "next dev --port {port}" } }
-   ```
+5. Pick a unique dev port (3000 + N where N is the count of existing Next.js apps).
+
+## Doppler
+
+```bash
+doppler projects create megarepo-{name}
+```
+
+Create `apps/{name}/doppler.yaml` (NOT `.doppler.yaml` — Doppler will not recognize the dotted name):
+```yaml
+setup:
+  project: megarepo-{name}
+  config: prd
+```
+
+Verify:
+```bash
+cd apps/{name} && doppler setup --no-interactive
+```
+
+## Install + verify
+
+```bash
+# From repo root
+pnpm install
+pnpm turbo build lint check-types --filter=@megarepo/{name}
+```
 
 ## Link Vercel project
 
 Verify flags first: `vercel --help` and `vercel link --help`
 
+Link with explicit project name to keep naming consistent with Doppler. If you omit `--project`, Vercel will use the directory name (`{name}`) which won't match the `megarepo-{name}` convention.
+
 ```bash
-cd apps/{name} && vercel link --yes
+cd apps/{name} && vercel link --yes --project megarepo-{name}
 ```
 
-## App-specific CLAUDE.md
+This creates `.vercel/` (gitignored) and creates the project on Vercel if it doesn't exist.
 
-Create `apps/{name}/CLAUDE.md`:
+## App-specific AGENTS.md / CLAUDE.md
+
+If `create-next-app` left `AGENTS.md` and `CLAUDE.md` in the app, append MegaRepo info to `AGENTS.md`:
+
 ```
-# {name}
-Next.js (App Router) on Vercel. Doppler project: megarepo-{name}. Dev port: {port}.
+## MegaRepo
+- Deploy: Vercel
+- Doppler project: megarepo-{name}
+- Dev port: {port}
 ```
+
+If they don't exist, create both fresh.

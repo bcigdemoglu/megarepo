@@ -31,7 +31,7 @@ User wants to modify an existing app or create a shared package in `packages/`.
    doppler projects create megarepo-{name}
    doppler setup --project megarepo-{name} --config prd --no-interactive
    ```
-3. Write `apps/{name}/.doppler.yaml`:
+3. Write `apps/{name}/doppler.yaml`:
    ```yaml
    setup:
      project: megarepo-{name}

@@ -34,7 +34,7 @@ This applies to all tools: `doppler`, `vercel`, `railway`, `flyctl`, `neonctl`, 
 
 Secrets live in Doppler. Use `doppler run -- <cmd>` to inject them at runtime.
 Never create, commit, or share `.env` files. Never echo a secret value to the chat.
-Each app has a `.doppler.yaml` that points at its Doppler project/config.
+Each app has a `doppler.yaml` that points at its Doppler project/config.
 
 ### 2. Never import across apps
 
@@ -46,7 +46,7 @@ If you need shared code, create a workspace package in `packages/` and add it as
 Every app has its own:
 - `tsconfig.json` (extends `@megarepo/typescript-config`)
 - `package.json` (all its own dependencies, no implicit sharing)
-- `.doppler.yaml` (points at its own Doppler project: `megarepo-{appname}`)
+- `doppler.yaml` (points at its own Doppler project: `megarepo-{appname}`)
 - Deploy target (Vercel, Railway, or Fly)
 
 ## Skills
