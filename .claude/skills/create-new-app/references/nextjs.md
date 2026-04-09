@@ -92,8 +92,10 @@ Create `apps/{name}/doppler.yaml` (NOT `.doppler.yaml` — Doppler will not reco
 ```yaml
 setup:
   project: megarepo-{name}
-  config: prd
+  config: dev_personal
 ```
+
+**Why `dev_personal` and not `prd`?** Local `pnpm dev` runs against this config. Pointing it at `prd` would mean a destructive local script (e.g. a Drizzle migration) hits production. Doppler auto-creates `dev_personal` (a per-developer empty config) on first `doppler setup`. Production secrets live in the `prd` config and flow to deploys via Doppler→target sync (set up in the `deploy` skill).
 
 Verify:
 ```bash

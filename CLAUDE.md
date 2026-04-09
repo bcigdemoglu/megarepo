@@ -77,7 +77,7 @@ Agent-invokable skills live in `.claude/skills/`. Each skill has a `SKILL.md` (h
 
 - Package scope: `@megarepo/` for workspace packages
 - Doppler project naming: `megarepo-{appname}`
-- Doppler config: `prd` (single config per app; use `manage-secrets/add-environment` to fork into dev/stg/prd when needed)
+- Doppler configs: `dev_personal` for local (per-developer, isolated, safe), `prd` for deployed (synced to Vercel/Railway/Fly via the `deploy` skill). Doppler auto-creates both. The local `doppler.yaml` always points at `dev_personal` so destructive local scripts can never accidentally hit production.
 - pnpm only — never npm or yarn
 - Turbo task `env` arrays: every env var an app uses must be listed in `turbo.json` for cache correctness
 
