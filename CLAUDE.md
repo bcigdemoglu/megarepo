@@ -21,6 +21,15 @@ These are recommendations, not requirements. Each app can override — see **Esc
 
 ## Critical Rules
 
+### 0. Verify before you run
+
+**Never assume a CLI command is correct from memory.** Before running any CLI command:
+1. Run `<tool> --help` or `<tool> <subcommand> --help` to verify flags and syntax
+2. If the CLI is not installed, fetch the official docs from the web first
+3. Include the official documentation URL in any skill or reference file you write
+
+This applies to all tools: `doppler`, `vercel`, `railway`, `flyctl`, `neonctl`, `supabase`, `create-next-app`, `pnpm`, etc. CLI flags change between versions — always verify against the installed version, not training data.
+
 ### 1. Never write .env files
 
 Secrets live in Doppler. Use `doppler run -- <cmd>` to inject them at runtime.
@@ -48,6 +57,8 @@ Agent-invokable skills live in `.claude/skills/`. Each skill has a `SKILL.md` (h
 
 | Skill | When to invoke | References |
 |---|---|---|
+| `setup-megarepo` | First time setup, missing CLI, auth errors | — |
+| `interactive-cli` | A CLI fails with "non-interactive mode" or needs TTY | — |
 | `create-new-app` | User wants a new project | `nextjs.md`, `hono.md` |
 | `add-database` | User wants a database on an app | `neon.md`, `supabase.md` |
 | `setup-auth` | User wants authentication | `neon-auth.md`, `supabase-auth.md`, `google.md`, `email.md` |
